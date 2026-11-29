@@ -7,6 +7,7 @@ import Windows from "./pages/Windows";
 import Writes from "./pages/Writes";
 import Miss from "./pages/Miss";
 import Align from "./pages/Align";
+import Gate from "./pages/Gate";
 import Rules from "./pages/Rules";
 
 const links = [
@@ -15,6 +16,7 @@ const links = [
   ["/latch", "复位闩"],
   ["/windows", "复位窗"],
   ["/writes", "业务写口"],
+  ["/gate", "可写闸"],
   ["/miss", "漏喂台账"],
   ["/align", "对读屏"],
   ["/rules", "板规"],
@@ -44,6 +46,7 @@ export default function App() {
           <Route path="/latch" element={<Latch />} />
           <Route path="/windows" element={<Windows />} />
           <Route path="/writes" element={<Writes />} />
+          <Route path="/gate" element={<Gate />} />
           <Route path="/miss" element={<Miss />} />
           <Route path="/align" element={<Align />} />
           <Route path="/rules" element={<Rules />} />

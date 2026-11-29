@@ -29,7 +29,7 @@ def list_ticks(board_id: int | None = None):
 
 @router.post("/节拍/喂狗")
 def feed(body: FeedIn):
-    with db() as conn:
+    with db(write=True) as conn:
         b = conn.execute("SELECT * FROM boards WHERE id=?", (body.board_id,)).fetchone()
         if not b:
             raise HTTPException(404, "板不存在")

@@ -21,7 +21,7 @@ export default function Align() {
   return (
     <div className="page">
       <h1>对读屏</h1>
-      <p className="sub">板卡闩态、开窗、待补漏喂、近节拍与近写口放在同一屏互证。</p>
+      <p className="sub">闩态列、写口灯、可写格、复位窗、漏喂同屏互证；可写格按选定臂当场复算{data ? `（当前${data.臂}）` : ""}。</p>
       <div className="panel">
         <div className="row">
           <button className="ghost" onClick={load}>
@@ -39,18 +39,33 @@ export default function Align() {
                 <tr>
                   <th>ID</th>
                   <th>名称</th>
-                  <th>闩态</th>
+                  <th>闩态列</th>
+                  <th>写口灯</th>
+                  <th>可写格</th>
                   <th>世代</th>
                   <th>最后喂狗</th>
                 </tr>
               </thead>
               <tbody>
                 {data.板卡投影?.map((b) => (
-                  <tr key={b.id}>
+                  <tr key={b.id} className={b.可写格?.列灯缺口 ? "gap-row" : ""}>
                     <td className="mono">{b.id}</td>
                     <td>{b.name}</td>
                     <td>
                       <span className={`tag ${b.latch_state === "开闩" ? "open" : "tripped"}`}>{b.latch_state}</span>
+                      {b.可写格?.列灯缺口 && (
+                        <span className="tag gap" title={b.可写格.缺口说明}>
+                          列灯缺口
+                        </span>
+                      )}
+                    </td>
+                    <td>
+                      <span className={`tag ${b.可写格?.灯 === "开闸" ? "open" : "tripped"}`}>{b.可写格?.灯}</span>
+                    </td>
+                    <td>
+                      <span className={`tag ${b.可写格?.可写 ? "open" : "tripped"}`} title={b.可写格?.依据}>
+                        {b.可写格?.结论}
+                      </span>
                     </td>
                     <td className="mono">{b.feed_generation}</td>
                     <td className="mono">{b.last_feed_at}</td>

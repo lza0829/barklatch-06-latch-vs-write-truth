@@ -48,7 +48,7 @@ export default function Boards() {
   return (
     <div className="page">
       <h1>板卡册</h1>
-      <p className="sub">登记板卡与看门狗超时。撤册时若有未收口漏喂或开窗会硬拒。</p>
+      <p className="sub">登记板卡与看门狗超时。闩态列、写口灯、可写格同排互证；可写格与写口/对读屏/漏喂旁读同一闸。</p>
       <div className="panel">
         <div className="row">
           <input value={name} onChange={(e) => setName(e.target.value)} placeholder="板名" />
@@ -73,7 +73,9 @@ export default function Boards() {
               <th>ID</th>
               <th>名称</th>
               <th>超时</th>
-              <th>闩态</th>
+              <th>闩态列</th>
+              <th>写口灯</th>
+              <th>可写格</th>
               <th>世代</th>
               <th>最后喂狗</th>
               <th></th>
@@ -81,12 +83,28 @@ export default function Boards() {
           </thead>
           <tbody>
             {rows.map((r) => (
-              <tr key={r.id}>
+              <tr key={r.id} className={r.可写格?.列灯缺口 ? "gap-row" : ""}>
                 <td className="mono">{r.id}</td>
                 <td>{r.name}</td>
                 <td className="mono">{r.timeout_sec}s</td>
                 <td>
                   <span className={`tag ${r.latch_state === "开闩" ? "open" : "tripped"}`}>{r.latch_state}</span>
+                  {r.可写格?.列灯缺口 && (
+                    <span className="tag gap" title={r.可写格.缺口说明}>
+                      列灯缺口
+                    </span>
+                  )}
+                </td>
+                <td>
+                  <span className={`tag ${r.可写格?.灯 === "开闸" ? "open" : "tripped"}`}>{r.可写格?.灯}</span>
+                </td>
+                <td>
+                  <span
+                    className={`tag ${r.可写格?.可写 ? "open" : "tripped"}`}
+                    title={r.可写格?.依据}
+                  >
+                    {r.可写格?.结论}
+                  </span>
                 </td>
                 <td className="mono">{r.feed_generation}</td>
                 <td className="mono">{r.last_feed_at}</td>

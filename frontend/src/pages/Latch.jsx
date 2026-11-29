@@ -5,6 +5,8 @@ export default function Latch() {
   const [boards, setBoards] = useState([]);
   const [events, setEvents] = useState([]);
   const [boardId, setBoardId] = useState(1);
+  const [target, setTarget] = useState("已扳闩");
+  const [reason, setReason] = useState("人工旁路改列");
   const [err, setErr] = useState("");
   const [msg, setMsg] = useState("");
 
@@ -46,10 +48,24 @@ export default function Latch() {
     }
   };
 
+  const manual = async () => {
+    setErr("");
+    setMsg("");
+    try {
+      const v = await api.manualColumn({ board_id: Number(boardId), 目标: target, 理由: reason });
+      setMsg(
+        v.列灯缺口 ? `列已刷为${v.列}，挂列灯缺口：${v.缺口说明}` : `列已刷为${v.列}，列灯一致`
+      );
+      await load();
+    } catch (e) {
+      setErr(String(e.message || e));
+    }
+  };
+
   return (
     <div className="page">
       <h1>复位闩</h1>
-      <p className="sub">超时未喂可扳闩；扳闩同时开复位窗并挂漏喂待补。恢复后节拍世代递增。</p>
+      <p className="sub">扳闩/恢复与写口推进同事务；手改列是只改闩态列、不推写口的旁路，专造列灯缺口。</p>
       <div className="panel">
         <div className="row">
           <select value={boardId} onChange={(e) => setBoardId(Number(e.target.value))}>
@@ -65,6 +81,16 @@ export default function Latch() {
           <button onClick={recover}>恢复开闩</button>
           <button className="ghost" onClick={load}>
             刷新
+          </button>
+        </div>
+        <div className="row">
+          <select value={target} onChange={(e) => setTarget(e.target.value)}>
+            <option value="已扳闩">已扳闩</option>
+            <option value="开闩">开闩</option>
+          </select>
+          <input value={reason} onChange={(e) => setReason(e.target.value)} style={{ minWidth: 200 }} />
+          <button className="ghost" onClick={manual}>
+            手改列（旁路不推写口）
           </button>
         </div>
         {err && <div className="err">{err}</div>}

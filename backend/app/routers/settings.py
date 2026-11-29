@@ -1,7 +1,8 @@
 from __future__ import annotations
-from fastapi import APIRouter
+from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 from app.db import db
+from app.services import gate
 from app.services.common import emit, rows_to_list
 
 router = APIRouter(tags=["板规"])
@@ -20,7 +21,9 @@ def list_settings():
 
 @router.post("/板规")
 def upsert_setting(body: SettingIn):
-    with db() as conn:
+    with db(write=True) as conn:
+        if body.key == "gate_arm" and body.value not in gate.ARMS:
+            raise HTTPException(409, f"gate_arm 只认 {list(gate.ARMS)}，全局只贯彻一种")
         conn.execute(
             "INSERT INTO settings(key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value=excluded.value",
             (body.key, body.value),

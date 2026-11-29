@@ -4,7 +4,7 @@ from app.services.common import emit, now_iso
 
 
 def seed_if_empty() -> None:
-    with db() as conn:
+    with db(write=True) as conn:
         init_schema(conn)
         n = conn.execute("SELECT COUNT(*) AS c FROM boards").fetchone()["c"]
         if n:
@@ -25,8 +25,12 @@ def seed_if_empty() -> None:
                 "INSERT INTO feed_ticks(board_id, generation, at, source) VALUES (?,?,?,?)",
                 (bid, 1, now, "种子"),
             )
+            conn.execute(
+                "INSERT INTO port_receipts(board_id, kind, at, detail, ref) VALUES (?,?,?,?,?)",
+                (bid, "开闸", now, "创世开闸", None),
+            )
         conn.execute(
-            "INSERT INTO settings(key, value) VALUES (?, ?), (?, ?), (?, ?)",
-            ("default_timeout_sec", "8", "reset_window_sec", "20", "miss_auto_open", "1"),
+            "INSERT INTO settings(key, value) VALUES (?, ?), (?, ?), (?, ?), (?, ?)",
+            ("default_timeout_sec", "8", "reset_window_sec", "20", "miss_auto_open", "1", "gate_arm", "列臂"),
         )
-        emit(conn, "种子", "三块板已登记，节拍世代=1，闩态=开闩")
+        emit(conn, "种子", "三块板已登记，节拍世代=1，闩态=开闩，可写闸臂=列臂")
